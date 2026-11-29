@@ -2,7 +2,7 @@
 
 A small FastAPI service that runs as a non-root container or as a Python 3.12 AWS Lambda ZIP through Mangum. It is the application foundation for the Paved Road platform.
 
-**Current status:** the public reusable CI pipeline has passed tests, native AMD64/ARM64 container scans, Lambda ZIP scanning, keyless signing and independent release verification. The generated demo runs through Argo CD with verified-image admission. Live AWS deployment is still blocked by account permissions and is not claimed.
+**Current status:** the reusable CI pipeline has verified tests, native AMD64/ARM64 image scans, Lambda ZIP scanning, keyless signing and signed release integrity. The generated demo has also been deployed to AWS Lambda/DynamoDB on the personal Free Plan, tested for IAM-authenticated HTTP access and persistent writes, repaired after a controlled concurrency drift, and torn down. The local GitOps deployment is documented separately. Cloud deployment uses local temporary credentials; GitHub-to-AWS OIDC remains unavailable in this account.
 
 ## Run locally (Ubuntu/WSL, Python 3.12)
 
@@ -53,7 +53,7 @@ bash scripts/smoke_lambda.sh
 
 The handler is `app.main.handler`, runtime Python 3.12, architecture x86_64. Packaging installs hash-verified binary wheels targeting manylinux2014_x86_64 and includes boto3 explicitly. ZIP member ordering, timestamps and permissions are normalized. Unused generated CLI scripts are excluded because their shebangs contain the builder's virtualenv path.
 
-The smoke test imports the extracted ZIP in a clean Python container with networking disabled and invokes Function URL-shaped events. This proves local packaging/import behavior; it does not prove AWS IAM permissions, live DynamoDB access or compatibility with the managed Lambda runtime. Those require the later cloud deployment test.
+The smoke test imports the extracted ZIP in a clean Python container with networking disabled and invokes Function URL-shaped events. This proves local packaging/import behavior; it does not prove AWS IAM permissions, live DynamoDB access or compatibility with the managed Lambda runtime. The generated demo's separate live AWS evidence is linked from the platform acceptance record.
 
 ## DynamoDB mode
 
@@ -77,4 +77,4 @@ The helper resolves in a temporary native Linux directory and copies contents ba
 
 See [local verification evidence](docs/VERIFICATION.md). The test cache plugin is disabled to avoid DrvFS permission errors. Mangum 0.22.0 emits an upstream Python 3.12 event-loop deprecation warning when its adapter is initialized during test collection; the handler tests pass. The runtime remains pinned to Python 3.12 until newer runtime compatibility is verified.
 
-See the [platform evidence](https://github.com/surya-8143/paved-road-platform/blob/main/docs/SUPPLY_CHAIN_EVIDENCE.md), [Kubernetes runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/KUBERNETES.md), and [remaining acceptance checklist](https://github.com/surya-8143/paved-road-platform/blob/main/docs/PROJECT_STATUS.md). The cloud deployment and account-level cleanup steps remain unverified.
+See the [platform evidence](https://github.com/surya-8143/paved-road-platform/blob/main/docs/SUPPLY_CHAIN_EVIDENCE.md), [Kubernetes runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/KUBERNETES.md), and [acceptance record](https://github.com/surya-8143/paved-road-platform/blob/main/docs/PROJECT_STATUS.md). The [Free Plan runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/AWS_BOOTSTRAP.md) documents deployment and cleanup. The tested demo workload was removed; protected bootstrap IAM and state storage remain for reproduction.
