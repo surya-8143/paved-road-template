@@ -4,3 +4,4 @@ pytest
 pytest-cov
 httpx2
 ruff
+moto[dynamodb]==5.2.6

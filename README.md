@@ -14,7 +14,7 @@ python3 -m venv ~/.cache/paved-road/service-dev
 source ~/.cache/paved-road/service-dev/bin/activate
 python -m pip install --require-hashes --only-binary=:all: -r requirements-dev.txt
 make lint test
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8080
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --no-access-log
 ```
 
 Open http://127.0.0.1:8080/docs for interactive API documentation. Stop the server with Ctrl+C.
@@ -78,3 +78,9 @@ The helper resolves in a temporary native Linux directory and copies contents ba
 See [local verification evidence](docs/VERIFICATION.md). The test cache plugin is disabled to avoid DrvFS permission errors. Mangum 0.22.0 emits an upstream Python 3.12 event-loop deprecation warning when its adapter is initialized during test collection; the handler tests pass. The runtime remains pinned to Python 3.12 until newer runtime compatibility is verified.
 
 See the [platform evidence](https://github.com/surya-8143/paved-road-platform/blob/main/docs/SUPPLY_CHAIN_EVIDENCE.md), [Kubernetes runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/KUBERNETES.md), and [acceptance record](https://github.com/surya-8143/paved-road-platform/blob/main/docs/PROJECT_STATUS.md). The [Free Plan runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/AWS_BOOTSTRAP.md) documents deployment and cleanup. The tested demo workload was removed; protected bootstrap IAM and state storage remain for reproduction.
+
+## Structured events and integration checks
+
+Each request emits a JSON event with a generated request ID, route template, status and duration. Headers, bodies, query strings and concrete greeting names are excluded. Container access logging is disabled to avoid separately logging raw URLs. HTTP 503 responses are counted as application failures even if the Lambda invocation itself succeeds.
+
+The test suite includes a complete Function URL event -> Mangum -> FastAPI -> emulated DynamoDB persistence path and deletion/error handling using Moto. These tests are offline; they do not establish real IAM enforcement. See the platform [SLO runbook](https://github.com/surya-8143/paved-road-platform/blob/main/docs/SLO.md) and [onboarding guide](https://github.com/surya-8143/paved-road-platform/blob/main/docs/ONBOARDING.md).
