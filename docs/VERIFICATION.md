@@ -1,4 +1,8 @@
-# Local service verification
+# Service verification
+
+The operations release passed 23 service tests with 100% application coverage, including the Function URL to emulated DynamoDB path, a storage failure and structured HTTP logging. The retained ZIP has SHA-256 `5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0`. Download the pinned bytes and verification evidence from the [operations release](https://github.com/surya-8143/paved-road-template/releases/tag/v0.2.0-operations). Cloud deployment, Kubernetes and teardown results are recorded separately in the [platform acceptance record](https://github.com/surya-8143/paved-road-platform/blob/main/docs/PROJECT_STATUS.md).
+
+## November 19 baseline
 
 Date: 2026-11-19 (Asia/Kolkata).
 
@@ -41,6 +45,6 @@ bash scripts/smoke_lambda.sh
 
 For the reproducibility comparison, retain the first ZIP hash, rebuild with another Python 3.12 environment using the same inputs, and compare SHA-256 hashes.
 
-## Not yet verified
+## Outside the November 19 local test
 
-Live DynamoDB access, IAM permissions, AWS-managed Lambda execution, vulnerability scan results, image signatures, GitHub CI, deployment gates, infrastructure policies, Kubernetes admission and complete project teardown. The new AWS project's OIDC restriction still blocks the intended cloud authentication setup.
+The November 19 run covered the local application and packaging. Later dated CI, signature, admission and AWS evidence is maintained in the platform repository. The personal Free Plan profile uses temporary operator credentials for AWS.
